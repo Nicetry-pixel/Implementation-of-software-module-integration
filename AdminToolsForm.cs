@@ -3,28 +3,55 @@ using System.Configuration;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Forms;
+using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
+    /// <summary>
+    /// Форма системных утилит для настройки подключения к БД, создания резервных копий и восстановления.
+    /// </summary>
     public partial class AdminToolsForm : Form
     {
+        /// <summary>
+        /// Инициализирует компоненты формы и загружает текущие настройки подключения.
+        /// </summary>
         public AdminToolsForm()
         {
             InitializeComponent();
-
-            // Привязки кнопок
-            //this.btnBackup.Click += new EventHandler(this.btnBackup_Click);
-            //this.btnRestore.Click += new EventHandler(this.btnRestore_Click);
-            //this.btnExit.Click += (s, e) => { new AdminForm().Show(); this.Close(); };
-            txtHost.Text = "localhost";
-            txtDbName.Text = "electrical store";
-            txtUser.Text = "root";
-            txtPassword.Text = "root"; 
-            txtPassword.PasswordChar = '*';
+            LoadCurrentSettings();
         }
 
         /// <summary>
-        /// Создает резервную копию базы данных с указанными параметрами подключения.
+        /// Считывает строку подключения из App.config и распределяет её значения по текстовым полям формы.
+        /// </summary>
+        private void LoadCurrentSettings()
+        {
+            try
+            {
+                string connStr = Properties.Settings.Default.MyDbConnectionString;
+                if (string.IsNullOrEmpty(connStr))
+                    connStr = "server=localhost;user=root;database=electrical store;password=root;";
+
+                MySqlConnectionStringBuilder builder = new MySqlConnectionStringBuilder(connStr);
+
+                txtHost.Text = builder.Server;
+                txtDbName.Text = builder.Database;
+                txtUser.Text = builder.UserID;
+                txtPassword.Text = builder.Password;
+                txtPassword.PasswordChar = '*';
+            }
+            catch
+            {
+                txtHost.Text = "localhost";
+                txtDbName.Text = "electrical store";
+                txtUser.Text = "root";
+                txtPassword.Text = "root";
+                txtPassword.PasswordChar = '*';
+            }
+        }
+
+        /// <summary>
+        /// Создает резервную копию базы данных с использованием текущих параметров из текстовых полей.
         /// </summary>
         private void btnBackup_Click(object sender, EventArgs e)
         {
@@ -65,7 +92,7 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Восстанавливает базу данных из выбранного SQL-файла с указанными параметрами.
+        /// Восстанавливает базу данных из выбранного SQL-файла.
         /// </summary>
         private void btnRestore_Click(object sender, EventArgs e)
         {
@@ -91,7 +118,7 @@ namespace Electrical_Store
                     RedirectStandardInput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
-                    StandardErrorEncoding = System.Text.Encoding.GetEncoding(866) // Для русских ошибок
+                    StandardErrorEncoding = System.Text.Encoding.GetEncoding(866)
                 };
 
                 using (Process process = Process.Start(psi))
@@ -141,15 +168,19 @@ namespace Electrical_Store
             }
         }
 
+        /// <summary>
+        /// Закрывает форму и возвращает пользователя на форму авторизации.
+        /// </summary>
         private void btnExit_Click(object sender, EventArgs e)
         {
-            AdminForm admin = new AdminForm();
-            admin.Show();
-            this.Close();
+            LoginForm login = new LoginForm();
+            login.Show();
+            this.Hide();
+            //this.Close();
         }
 
         /// <summary>
-        /// Сохраняет новые настройки в App.config и активирует кнопку проверки.
+        /// Сохраняет новые настройки подключения в файл конфигурации App.config.
         /// </summary>
         private void btnSaveDb_Click(object sender, EventArgs e)
         {
@@ -166,15 +197,18 @@ namespace Electrical_Store
                     return;
                 }
 
-                string newConnectionString = $"server={host};user={user};database={dbName};password={password};";
+                MySqlConnectionStringBuilder builder = new MySqlConnectionStringBuilder
+                {
+                    Server = host,
+                    Database = dbName,
+                    UserID = user,
+                    Password = password
+                };
 
-                Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-                config.ConnectionStrings.ConnectionStrings["MyDbConnection"].ConnectionString = newConnectionString;
-                config.Save(ConfigurationSaveMode.Modified);
-                ConfigurationManager.RefreshSection("connectionStrings");
+                Properties.Settings.Default.MyDbConnectionString = builder.ConnectionString;
+                Properties.Settings.Default.Save();
 
                 MessageBox.Show("Настройки успешно сохранены! Теперь можно проверить подключение.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
                 btnConDb.Enabled = true;
             }
             catch (Exception ex)
@@ -184,7 +218,7 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Проверяет доступность базы данных с новыми параметрами.
+        /// Проверяет доступность базы данных с текущими настройками.
         /// </summary>
         private void btnConDb_Click(object sender, EventArgs e)
         {
@@ -192,7 +226,7 @@ namespace Electrical_Store
             {
                 using (var conn = DbHelper.GetConnection())
                 {
-                    conn.Open(); // Пытаемся открыть соединение
+                    conn.Open();
                     MessageBox.Show("Подключение к базе данных успешно установлено!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -203,7 +237,7 @@ namespace Electrical_Store
         }
 
         /// <summary>
-        /// Универсальный поиск утилит (сначала в папке программы, потом в стандартных местах).
+        /// Ищет исполняемый файл утилит MySQL в папке приложения или стандартных путях установки.
         /// </summary>
         private string FindMySqlExecutable(string exeName)
         {
@@ -219,7 +253,7 @@ namespace Electrical_Store
             foreach (string path in possiblePaths)
                 if (File.Exists(path)) return path;
 
-            return exeName; 
+            return exeName;
         }
     }
 }

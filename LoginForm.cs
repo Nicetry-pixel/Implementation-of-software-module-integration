@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Data;
-using System.Drawing;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
+    /// <summary>
+    /// Форма авторизации пользователей с реализацией защиты от подбора паролей.
+    /// </summary>
     public partial class LoginForm : Form
     {
         private int failedAttempts = 0;
@@ -13,6 +15,9 @@ namespace Electrical_Store
         private int blockSeconds = 10;
         private string currentCaptchaAnswer = "";
 
+        /// <summary>
+        /// Инициализирует форму авторизации и скрывает элементы капчи.
+        /// </summary>
         public LoginForm()
         {
             InitializeComponent();
@@ -29,6 +34,9 @@ namespace Electrical_Store
             };
         }
 
+        /// <summary>
+        /// Обрабатывает нажатие кнопки входа, проверяет учетные данные и обрабатывает сбои подключения.
+        /// </summary>
         private void buttonLogin_Click(object sender, EventArgs e)
         {
             string login = textBox1.Text.Trim();
@@ -54,10 +62,9 @@ namespace Electrical_Store
                 }
             }
 
-            // --- РЕЗЕРВНЫЕ ВХОДЫ ---
             if (login == "admin" && password == "admin")
             {
-                Session.CurrentUserRoleId = 1; // Запоминаем, что это Админ
+                Session.CurrentUserRoleId = 1;
                 Session.CurrentUserId = 1;
 
                 try
@@ -65,13 +72,13 @@ namespace Electrical_Store
                     DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 1 LIMIT 1");
                     if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
                 }
-                catch { /* Игнорируем ошибку, если БД нет */ }
+                catch { }
                 new AdminForm().Show();
                 this.Hide(); return;
             }
             if (login == "manager" && password == "manager")
             {
-                Session.CurrentUserRoleId = 2; // Товаровед
+                Session.CurrentUserRoleId = 2;
                 Session.CurrentUserId = 2;
 
                 try
@@ -79,13 +86,13 @@ namespace Electrical_Store
                     DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 2 LIMIT 1");
                     if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
                 }
-                catch { /* Игнорируем ошибку, если БД нет */ }
+                catch { }
                 new MechendaizerForm().Show();
                 this.Hide(); return;
             }
             if ((login == "buyer" || login == "byuer") && (password == "buyer" || password == "byuer"))
             {
-                Session.CurrentUserRoleId = 4; // Продавец
+                Session.CurrentUserRoleId = 4;
                 Session.CurrentUserId = 4;
 
                 try
@@ -93,12 +100,11 @@ namespace Electrical_Store
                     DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 4 LIMIT 1");
                     if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
                 }
-                catch { /* Игнорируем ошибку, если БД нет */ }
+                catch { }
                 new BuyerForm().Show();
                 this.Hide(); return;
             }
 
-            // Проверка капчи
             if (isCaptchaVisible)
             {
                 if (textBox3.Text.Trim().ToUpper() != currentCaptchaAnswer.ToUpper())
@@ -107,6 +113,7 @@ namespace Electrical_Store
                     return;
                 }
             }
+
             try
             {
                 string query = $"SELECT id, role_id, password FROM users WHERE login = '{login}' AND is_active = 1";
@@ -147,14 +154,25 @@ namespace Electrical_Store
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                DialogResult result = MessageBox.Show(
                     "ОШИБКА ПОДКЛЮЧЕНИЯ К БАЗЕ ДАННЫХ!\n\n" +
-                    "Скорее всего, Администратор еще не настроил приложение.\n" +
-                    "Техническая информация: " + ex.Message,
-                    "Ошибка конфигурации", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    "Скорее всего, сервер MySQL выключен или неверны настройки подключения.\n" +
+                    "Техническая информация: " + ex.Message + "\n\n" +
+                    "Хотите перейти в настройки подключения?",
+                    "Ошибка конфигурации", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+
+                if (result == DialogResult.Yes)
+                {
+                    AdminToolsForm settingsForm = new AdminToolsForm();
+                    settingsForm.Show();
+                    this.Hide();
+                }
             }
         }
 
+        /// <summary>
+        /// Отображает элементы капчи и генерирует случайное задание.
+        /// </summary>
         private void ShowCaptcha()
         {
             isCaptchaVisible = true;
@@ -198,6 +216,9 @@ namespace Electrical_Store
             }
         }
 
+        /// <summary>
+        /// Блокирует элементы управления на заданное время при множественных неудачных попытках входа.
+        /// </summary>
         private void TriggerBlock()
         {
             MessageBox.Show("Слишком много неудачных попыток. Поля заблокированы на 10 секунд.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
@@ -208,14 +229,17 @@ namespace Electrical_Store
             button1.Enabled = false;
 
             blockSeconds = 10;
-            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК.";
             timer1.Start();
         }
 
-        private void timerBlock_Tick(object sender, EventArgs e) 
+        /// <summary>
+        /// Обрабатывает таймер блокировки, разблокируя поля после истечения времени.
+        /// </summary>
+        private void timerBlock_Tick(object sender, EventArgs e)
         {
             blockSeconds--;
-            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК.";
 
             if (blockSeconds <= 0)
             {
@@ -226,13 +250,16 @@ namespace Electrical_Store
                 textBox3.Enabled = true;
                 button1.Enabled = true;
 
-                button1.Text = "ВОЙТИ"; 
-                failedAttempts = 0;    
+                button1.Text = "ВОЙТИ";
+                failedAttempts = 0;
 
-                ShowCaptcha(); 
+                ShowCaptcha();
             }
         }
 
+        /// <summary>
+        /// Обрабатывает закрытие приложения пользователем.
+        /// </summary>
         private void buttonExit_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
@@ -243,6 +270,9 @@ namespace Electrical_Store
             }
         }
 
+        /// <summary>
+        /// Ограничивает ввод в поле логина только латинскими буквами и цифрами.
+        /// </summary>
         private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar)) return;
@@ -253,30 +283,35 @@ namespace Electrical_Store
                 return;
             }
 
-            if (!((e.KeyChar >= 'a' && e.KeyChar <= 'z')|| 
-                (e.KeyChar >= 'A' && e.KeyChar <= 'Z')|| 
+            if (!((e.KeyChar >= 'a' && e.KeyChar <= 'z') ||
+                (e.KeyChar >= 'A' && e.KeyChar <= 'Z') ||
                 (e.KeyChar >= '0' && e.KeyChar <= '9')))
             {
                 e.Handled = true;
             }
         }
 
+        /// <summary>
+        /// Запрещает ввод кириллицы в поле пароля.
+        /// </summary>
         private void textBox2_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (char.IsControl(e.KeyChar)) return;
 
-            if ((e.KeyChar >= 'А' && e.KeyChar <= 'я')|| e.KeyChar == 'Ё'|| e.KeyChar == 'ё')
+            if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё')
             {
                 e.Handled = true;
             }
         }
 
+        /// <summary>
+        /// Переключает видимость введенного пароля.
+        /// </summary>
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
             if (checkBox1.Checked)
             {
                 textBox2.PasswordChar = '\0';
-
             }
             else
             {
