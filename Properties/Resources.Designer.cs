@@ -63,6 +63,16 @@ namespace Electrical_Store.Properties {
         /// <summary>
         ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap _503849 {
+            get {
+                object obj = ResourceManager.GetObject("503849", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Поиск локализованного ресурса типа System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap ChatGPT_Image_9_сент__2026_г___12_41_40 {
             get {
                 object obj = ResourceManager.GetObject("ChatGPT Image 9 сент. 2026 г., 12_41_40", resourceCulture);

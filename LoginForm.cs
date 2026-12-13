@@ -52,12 +52,12 @@ namespace Electrical_Store
             {
                 if (login.Length < 4 || login.Length > 32)
                 {
-                    MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Логин не подходит!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 if (password.Length < 8 || password.Length > 64)
                 {
-                    MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Пароль не подходит!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
             }
@@ -316,6 +316,18 @@ namespace Electrical_Store
             else
             {
                 textBox2.PasswordChar = '*';
+            }
+        }
+
+        private void pictureBox2_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show(
+                "Вы действительно хотите настроить подключение?", "Подтверждение входа на форму настройки", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                AdminToolsForm admintools = new AdminToolsForm();
+                admintools.ShowDialog();
+                this.Hide();
             }
         }
     }
