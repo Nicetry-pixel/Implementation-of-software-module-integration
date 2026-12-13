@@ -59,5 +59,12 @@ namespace Electrical_Store
             new LoginForm().Show();
             this.Hide();
         }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            SessionManager.StopTracking();
+            new CatalogForm().Show();
+            this.Hide();
+        }
     }
 }

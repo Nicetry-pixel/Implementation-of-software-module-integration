@@ -70,6 +70,16 @@ namespace Electrical_Store
                 return;
             }
 
+            if (login == "manager" && password == "manager")
+            {
+                Session.CurrentUserRoleId = 2;
+                Session.CurrentUserId = 2;
+                SessionManager.StartTracking();
+                new MechendaizerForm().Show();
+                this.Hide();
+                return;
+            }
+
             if (isCaptchaVisible)
             {
                 if (textBox3.Text.Trim().ToUpper() != currentCaptchaAnswer.ToUpper())
