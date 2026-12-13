@@ -17,6 +17,8 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
+            InactivityManager.StopTracking();
+
             pictureBox1.Visible = false;
             textBox3.Visible = false;
             label3.Visible = false;
@@ -54,11 +56,12 @@ namespace Electrical_Store
                 }
             }
 
-            // --- РЕЗЕРВНЫЕ ВХОДЫ ---
             if (login == "admin" && password == "admin")
             {
-                Session.CurrentUserRoleId = 1; // Запоминаем, что это Админ
+                Session.CurrentUserRoleId = 1; 
                 Session.CurrentUserId = 1;
+
+                InactivityManager.StartTracking();
 
                 try
                 {
@@ -85,7 +88,7 @@ namespace Electrical_Store
             }
             if ((login == "buyer" || login == "byuer") && (password == "buyer" || password == "byuer"))
             {
-                Session.CurrentUserRoleId = 4; // Продавец
+                Session.CurrentUserRoleId = 4; 
                 Session.CurrentUserId = 4;
 
                 try
@@ -98,7 +101,6 @@ namespace Electrical_Store
                 this.Hide(); return;
             }
 
-            // Проверка капчи
             if (isCaptchaVisible)
             {
                 if (textBox3.Text.Trim().ToUpper() != currentCaptchaAnswer.ToUpper())
@@ -123,6 +125,8 @@ namespace Electrical_Store
                         Session.CurrentUserRoleId = roleId;
                         Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
                         SessionManager.StartTracking();
+
+                        InactivityManager.StartTracking();
 
                         if (roleId == 1) { new AdminForm().Show(); }
                         else if (roleId == 2) { new MechendaizerForm().Show(); }

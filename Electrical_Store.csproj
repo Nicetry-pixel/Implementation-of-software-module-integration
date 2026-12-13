@@ -145,6 +145,7 @@
       <DependentUpon>DictItemForm.cs</DependentUpon>
     </Compile>
     <Compile Include="HashHelper.cs" />
+    <Compile Include="InactivityManager.cs" />
     <Compile Include="InsertForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -267,7 +268,7 @@
     </EmbeddedResource>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
+      <Generator>PublicSettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
     <Compile Include="Properties\Settings.Designer.cs">
