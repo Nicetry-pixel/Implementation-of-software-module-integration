@@ -156,10 +156,17 @@ namespace Electrical_Store
             {
                 switch (picNum)
                 {
-                    case 1: currentCaptchaAnswer = "1467"; pictureBox1.Image = Properties.Resources.Pic1; break;
-                    case 2: currentCaptchaAnswer = "ETY"; pictureBox1.Image = Properties.Resources.Pic2; break;
-                    case 3: currentCaptchaAnswer = "JMLP"; pictureBox1.Image = Properties.Resources.Pic3; break;
-                    case 4: currentCaptchaAnswer = "HTTL"; pictureBox1.Image = Properties.Resources.Pic4; break;
+                    case 1: currentCaptchaAnswer = "1Y3OJ"; 
+                        pictureBox1.Image = Properties.Resources.Pic1TRY; break;
+                    case 2: currentCaptchaAnswer = "LSOIK"; 
+                        pictureBox1.Image = Properties.Resources.Pic2TRY; break;
+                    case 3: currentCaptchaAnswer = "PAHNC"; 
+                        pictureBox1.Image = Properties.Resources.Pic3TRY; break;
+                    case 4: currentCaptchaAnswer = "80JI9"; 
+                        pictureBox1.Image = Properties.Resources.Pic4TRY; break;
+                    case 5:
+                        currentCaptchaAnswer = "G5N8M";
+                        pictureBox1.Image = Properties.Resources.Pic5TRY; break;
                 }
             }
             catch
@@ -202,7 +209,12 @@ namespace Electrical_Store
 
         private void buttonExit_Click(object sender, EventArgs e)
         {
-            Application.Exit();
+            DialogResult result = MessageBox.Show(
+                 "Вы действительно хотите выйти из приложения?", "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                Application.Exit();
+            }
         }
 
         private void pictureBox2_Click(object sender, EventArgs e)
