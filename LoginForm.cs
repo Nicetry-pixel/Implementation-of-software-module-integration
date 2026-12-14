@@ -99,6 +99,7 @@ namespace Electrical_Store
                 Session.CurrentUserRoleId = 2;
                 Session.CurrentUserId = 2;
                 SessionManager.StartTracking();
+                InactivityManager.StartTracking();
                 new MechendaizerForm().Show();
                 this.Hide();
                 return;
