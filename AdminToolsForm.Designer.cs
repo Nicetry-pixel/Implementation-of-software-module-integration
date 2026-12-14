@@ -192,7 +192,7 @@
             this.btnConDb.BackColor = System.Drawing.Color.Black;
             this.btnConDb.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
             this.btnConDb.ForeColor = System.Drawing.Color.White;
-            this.btnConDb.Location = new System.Drawing.Point(280, 319);
+            this.btnConDb.Location = new System.Drawing.Point(280, 333);
             this.btnConDb.Margin = new System.Windows.Forms.Padding(2);
             this.btnConDb.Name = "btnConDb";
             this.btnConDb.Size = new System.Drawing.Size(143, 72);

@@ -2,7 +2,6 @@
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using MySql.Data.MySqlClient;
 
 namespace Electrical_Store
 {
@@ -24,21 +23,42 @@ namespace Electrical_Store
             label3.Visible = false;
             isCaptchaVisible = false;
 
-            this.textBox1.KeyPress += (s, e) => {
-                if (char.IsControl(e.KeyChar)) return;
-                if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё') { e.Handled = true; return; }
-                if (!char.IsLetterOrDigit(e.KeyChar) && e.KeyChar != '.' && e.KeyChar != '_' && e.KeyChar != '-') e.Handled = true;
-            };
+            LoadUsersToCombo();
+        }
+
+        /// <summary>
+        /// Загружает ФИО пользователей из БД в выпадающий список.
+        /// </summary>
+        private void LoadUsersToCombo()
+        {
+            try
+            {
+                string query = "SELECT login, full_name FROM users WHERE is_active = 1 ORDER BY full_name";
+                DataTable dt = DbHelper.ExecuteQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    cmbUsers.DataSource = dt;
+                    cmbUsers.DisplayMember = "full_name"; 
+                    cmbUsers.ValueMember = "login";       
+                    cmbUsers.SelectedIndex = -1;          
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Не удалось загрузить список пользователей. Проверьте подключение к БД.\n" + ex.Message,
+                                "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void buttonLogin_Click(object sender, EventArgs e)
         {
-            string login = textBox1.Text.Trim();
+            string login = cmbUsers.Text.Trim();
             string password = textBox2.Text.Trim();
 
             if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Заполните все поля!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Выберите пользователя и введите пароль!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -70,35 +90,18 @@ namespace Electrical_Store
                 }
                 catch { /* Игнорируем ошибку, если БД нет */ }
                 new AdminForm().Show();
-                this.Hide(); return;
+                this.Hide();
+                return;
             }
+
             if (login == "manager" && password == "manager")
             {
-                Session.CurrentUserRoleId = 2; // Товаровед
+                Session.CurrentUserRoleId = 2;
                 Session.CurrentUserId = 2;
-
-                try
-                {
-                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 2 LIMIT 1");
-                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
-                }
-                catch { /* Игнорируем ошибку, если БД нет */ }
+                SessionManager.StartTracking();
                 new MechendaizerForm().Show();
-                this.Hide(); return;
-            }
-            if ((login == "buyer" || login == "byuer") && (password == "buyer" || password == "byuer"))
-            {
-                Session.CurrentUserRoleId = 4; 
-                Session.CurrentUserId = 4;
-
-                try
-                {
-                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 4 LIMIT 1");
-                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
-                }
-                catch { /* Игнорируем ошибку, если БД нет */ }
-                new BuyerForm().Show();
-                this.Hide(); return;
+                this.Hide();
+                return;
             }
 
             if (isCaptchaVisible)
@@ -109,6 +112,7 @@ namespace Electrical_Store
                     return;
                 }
             }
+
             try
             {
                 string query = $"SELECT id, role_id, password FROM users WHERE login = '{login}' AND is_active = 1";
@@ -117,6 +121,7 @@ namespace Electrical_Store
                 if (dt.Rows.Count > 0)
                 {
                     string dbPasswordHash = dt.Rows[0]["password"].ToString();
+
                     string hashedInputPassword = HashHelper.HashPassword(password);
 
                     if (hashedInputPassword == dbPasswordHash)
@@ -137,25 +142,38 @@ namespace Electrical_Store
                     }
                     else
                     {
-                        failedAttempts++;
-                        if (failedAttempts == 1) { MessageBox.Show("Неверный логин или пароль. Введите капчу."); ShowCaptcha(); }
-                        else { TriggerBlock(); }
+                        HandleFailedAttempt();
                     }
                 }
                 else
                 {
-                    failedAttempts++;
-                    if (failedAttempts == 1) { MessageBox.Show("Неверный логин или пароль. Введите капчу."); ShowCaptcha(); }
-                    else { TriggerBlock(); }
+                    HandleFailedAttempt();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "ОШИБКА ПОДКЛЮЧЕНИЯ К БАЗЕ ДАННЫХ!\n\n" +
-                    "Скорее всего, Администратор еще не настроил приложение.\n" +
-                    "Техническая информация: " + ex.Message,
-                    "Ошибка конфигурации", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Ошибка авторизации: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Обрабатывает неудачную попытку входа (вывод сообщения, капча, блокировка).
+        /// </summary>
+        private void HandleFailedAttempt()
+        {
+            failedAttempts++;
+
+            string errorMsg = "Вы ввели неверный логин или пароль. Пожалуйста, проверьте ещё раз введенные данные.";
+
+            if (failedAttempts == 1)
+            {
+                MessageBox.Show(errorMsg, "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowCaptcha();
+            }
+            else
+            {
+                MessageBox.Show(errorMsg, "Ошибка авторизации", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                TriggerBlock();
             }
         }
 
@@ -174,31 +192,22 @@ namespace Electrical_Store
             {
                 switch (picNum)
                 {
-                    case 1:
-                        currentCaptchaAnswer = "1467";
-                        pictureBox1.Image = Properties.Resources.Pic1;
-                        break;
-                    case 2:
-                        currentCaptchaAnswer = "ETY";
-                        pictureBox1.Image = Properties.Resources.Pic2;
-                        break;
-                    case 3:
-                        currentCaptchaAnswer = "JMLP";
-                        pictureBox1.Image = Properties.Resources.Pic3;
-                        break;
-                    case 4:
-                        currentCaptchaAnswer = "HTTL";
-                        pictureBox1.Image = Properties.Resources.Pic4;
-                        break;
-                    default:
-                        currentCaptchaAnswer = "1467";
-                        pictureBox1.Image = Properties.Resources.Pic1;
-                        break;
+                    case 1: currentCaptchaAnswer = "1Y3OJ"; 
+                        pictureBox1.Image = Properties.Resources.Pic1TRY; break;
+                    case 2: currentCaptchaAnswer = "LSOIK"; 
+                        pictureBox1.Image = Properties.Resources.Pic2TRY; break;
+                    case 3: currentCaptchaAnswer = "PAHNC"; 
+                        pictureBox1.Image = Properties.Resources.Pic3TRY; break;
+                    case 4: currentCaptchaAnswer = "80JI9"; 
+                        pictureBox1.Image = Properties.Resources.Pic4TRY; break;
+                    case 5:
+                        currentCaptchaAnswer = "G5N8M";
+                        pictureBox1.Image = Properties.Resources.Pic5TRY; break;
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                MessageBox.Show("Ошибка загрузки капчи: " + ex.Message);
+                MessageBox.Show("Ошибка загрузки изображения Captcha.", "Ошибка");
             }
         }
 
@@ -206,73 +215,49 @@ namespace Electrical_Store
         {
             MessageBox.Show("Слишком много неудачных попыток. Поля заблокированы на 10 секунд.", "Блокировка", MessageBoxButtons.OK, MessageBoxIcon.Stop);
 
-            textBox1.Enabled = false;
+            cmbUsers.Enabled = false;
             textBox2.Enabled = false;
             textBox3.Enabled = false;
             button1.Enabled = false;
 
             blockSeconds = 10;
-            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК.";
             timer1.Start();
         }
 
-        private void timerBlock_Tick(object sender, EventArgs e) 
+        private void timerBlock_Tick(object sender, EventArgs e)
         {
             blockSeconds--;
-            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК."; 
+            button1.Text = $"ЖДИТЕ {blockSeconds} СЕК.";
 
             if (blockSeconds <= 0)
             {
                 timer1.Stop();
-
-                textBox1.Enabled = true;
+                cmbUsers.Enabled = true;
                 textBox2.Enabled = true;
                 textBox3.Enabled = true;
                 button1.Enabled = true;
-
-                button1.Text = "ВОЙТИ"; 
-                failedAttempts = 0;    
-
-                ShowCaptcha(); 
+                button1.Text = "ВОЙТИ";
+                failedAttempts = 0;
+                ShowCaptcha();
             }
         }
 
         private void buttonExit_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
-                "Вы действительно хотите выйти из приложения?", "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                 "Вы действительно хотите выйти из приложения?", "Подтверждение выхода", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
                 Application.Exit();
             }
         }
 
-        private void textBox1_KeyPress(object sender, KeyPressEventArgs e)
+        private void pictureBox2_Click(object sender, EventArgs e)
         {
-            if (char.IsControl(e.KeyChar)) return;
-
-            if ((e.KeyChar >= 'А' && e.KeyChar <= 'я') || e.KeyChar == 'Ё' || e.KeyChar == 'ё')
-            {
-                e.Handled = true;
-                return;
-            }
-
-            if (!((e.KeyChar >= 'a' && e.KeyChar <= 'z')|| 
-                (e.KeyChar >= 'A' && e.KeyChar <= 'Z')|| 
-                (e.KeyChar >= '0' && e.KeyChar <= '9')))
-            {
-                e.Handled = true;
-            }
-        }
-
-        private void textBox2_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            if (char.IsControl(e.KeyChar)) return;
-
-            if ((e.KeyChar >= 'А' && e.KeyChar <= 'я')|| e.KeyChar == 'Ё'|| e.KeyChar == 'ё')
-            {
-                e.Handled = true;
-            }
+            AdminToolsForm tools = new AdminToolsForm();
+            tools.ShowDialog();
+            this.Hide();
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)

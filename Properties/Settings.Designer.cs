@@ -25,13 +25,13 @@ namespace Electrical_Store.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("30")]
-        public int InactivityTimeoutSeconds {
+        [global::System.Configuration.DefaultSettingValueAttribute("server=localhost;user=root;database=electrical store;password=root;")]
+        public string MyDbConnectionString {
             get {
-                return ((int)(this["InactivityTimeoutSeconds"]));
+                return ((string)(this["MyDbConnectionString"]));
             }
             set {
-                this["InactivityTimeoutSeconds"] = value;
+                this["MyDbConnectionString"] = value;
             }
         }
     }
