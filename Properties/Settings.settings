@@ -5,5 +5,8 @@
     <Setting Name="MyDbConnectionString" Type="System.String" Scope="User">
       <Value Profile="(Default)">server=localhost;user=root;database=electrical store;password=root;</Value>
     </Setting>
+    <Setting Name="InactivityTimeoutSeconds" Type="System.Int32" Scope="User">
+      <Value Profile="(Default)">30</Value>
+    </Setting>
   </Settings>
 </SettingsFile>
