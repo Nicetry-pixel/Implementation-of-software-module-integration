@@ -144,6 +144,7 @@
       <DependentUpon>DictItemForm.cs</DependentUpon>
     </Compile>
     <Compile Include="HashHelper.cs" />
+    <Compile Include="InactivityManager.cs" />
     <Compile Include="InsertForm.cs">
       <SubType>Form</SubType>
     </Compile>

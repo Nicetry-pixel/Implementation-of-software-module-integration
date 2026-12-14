@@ -16,6 +16,8 @@ namespace Electrical_Store
         {
             InitializeComponent();
 
+            InactivityManager.StopTracking();
+
             pictureBox1.Visible = false;
             textBox3.Visible = false;
             label3.Visible = false;
@@ -60,11 +62,33 @@ namespace Electrical_Store
                 return;
             }
 
+            if (login != "admin" && login != "manager" && login != "buyer" && login != "byuer")
+            {
+                if (login.Length < 4 || login.Length > 32)
+                {
+                    MessageBox.Show("Логин должен быть от 4 до 32 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (password.Length < 8 || password.Length > 64)
+                {
+                    MessageBox.Show("Пароль должен быть от 8 до 64 символов!", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
             if (login == "admin" && password == "admin")
             {
                 Session.CurrentUserRoleId = 1; 
-                Session.CurrentUserId = 1;     
-                SessionManager.StartTracking();
+                Session.CurrentUserId = 1;
+
+                InactivityManager.StartTracking();
+
+                try
+                {
+                    DataTable dtц = DbHelper.ExecuteQuery("SELECT id FROM users WHERE role_id = 1 LIMIT 1");
+                    if (dtц.Rows.Count > 0) Session.CurrentUserId = Convert.ToInt32(dtц.Rows[0]["id"]);
+                }
+                catch { /* Игнорируем ошибку, если БД нет */ }
                 new AdminForm().Show();
                 this.Hide();
                 return;
@@ -106,6 +130,8 @@ namespace Electrical_Store
                         Session.CurrentUserRoleId = roleId;
                         Session.CurrentUserId = Convert.ToInt32(dt.Rows[0]["id"]);
                         SessionManager.StartTracking();
+
+                        InactivityManager.StartTracking();
 
                         if (roleId == 1) { new AdminForm().Show(); }
                         else if (roleId == 2) { new MechendaizerForm().Show(); }
