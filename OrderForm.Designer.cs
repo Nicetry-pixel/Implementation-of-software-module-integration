@@ -298,7 +298,7 @@
             // 
             this.cmbPageSize.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.cmbPageSize.FormattingEnabled = true;
-            this.cmbPageSize.Location = new System.Drawing.Point(323, 44);
+            this.cmbPageSize.Location = new System.Drawing.Point(312, 44);
             this.cmbPageSize.Name = "cmbPageSize";
             this.cmbPageSize.Size = new System.Drawing.Size(65, 26);
             this.cmbPageSize.TabIndex = 17;

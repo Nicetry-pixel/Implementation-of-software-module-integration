@@ -94,7 +94,7 @@
             this.buttonNext.BackColor = System.Drawing.Color.Black;
             this.buttonNext.Font = new System.Drawing.Font("Verdana", 12F, System.Drawing.FontStyle.Bold);
             this.buttonNext.ForeColor = System.Drawing.Color.White;
-            this.buttonNext.Location = new System.Drawing.Point(846, 451);
+            this.buttonNext.Location = new System.Drawing.Point(848, 451);
             this.buttonNext.Margin = new System.Windows.Forms.Padding(2);
             this.buttonNext.Name = "buttonNext";
             this.buttonNext.Size = new System.Drawing.Size(63, 24);
