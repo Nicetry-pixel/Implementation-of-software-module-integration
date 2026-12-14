@@ -18,7 +18,6 @@
             this.button4 = new System.Windows.Forms.Button();
             this.button1 = new System.Windows.Forms.Button();
             this.button5 = new System.Windows.Forms.Button();
-            this.btnTools = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
@@ -106,22 +105,6 @@
             this.button5.UseVisualStyleBackColor = false;
             this.button5.Click += new System.EventHandler(this.button5_Click);
             // 
-            // btnTools
-            // 
-            this.btnTools.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnTools.BackColor = System.Drawing.Color.Black;
-            this.btnTools.Font = new System.Drawing.Font("Verdana", 15.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.btnTools.ForeColor = System.Drawing.Color.White;
-            this.btnTools.Location = new System.Drawing.Point(9, 485);
-            this.btnTools.Margin = new System.Windows.Forms.Padding(2);
-            this.btnTools.MaximumSize = new System.Drawing.Size(195, 64);
-            this.btnTools.Name = "btnTools";
-            this.btnTools.Size = new System.Drawing.Size(195, 64);
-            this.btnTools.TabIndex = 4;
-            this.btnTools.Text = "Спец.\r\nвозможности";
-            this.btnTools.UseVisualStyleBackColor = false;
-            this.btnTools.Click += new System.EventHandler(this.btnTools_Click);
-            // 
             // label1
             // 
             this.label1.AutoSize = true;
@@ -163,7 +146,7 @@
             this.button6.BackColor = System.Drawing.Color.Black;
             this.button6.Font = new System.Drawing.Font("Verdana", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.button6.ForeColor = System.Drawing.Color.White;
-            this.button6.Location = new System.Drawing.Point(9, 567);
+            this.button6.Location = new System.Drawing.Point(9, 489);
             this.button6.Margin = new System.Windows.Forms.Padding(2);
             this.button6.MaximumSize = new System.Drawing.Size(195, 64);
             this.button6.Name = "button6";
@@ -184,7 +167,6 @@
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.button5);
-            this.Controls.Add(this.btnTools);
             this.Controls.Add(this.button1);
             this.Controls.Add(this.button4);
             this.Controls.Add(this.button3);
@@ -204,7 +186,7 @@
 
         }
 
-        private System.Windows.Forms.Button button2, button3, button4, button1, button5, btnTools;
+        private System.Windows.Forms.Button button2, button3, button4, button1, button5;
         private System.Windows.Forms.Label label1, label2;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Button button6;
