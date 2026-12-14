@@ -66,5 +66,14 @@ namespace Electrical_Store
             new CatalogForm().Show();
             this.Hide();
         }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            WriteOffForm write = new WriteOffForm();
+
+            write.Show();
+
+            this.Hide();
+        }
     }
 }
